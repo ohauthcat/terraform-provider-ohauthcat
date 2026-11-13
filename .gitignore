@@ -1,0 +1,38 @@
+# OS
+.DS_Store
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.template
+*.pem
+*.key
+secrets/
+
+# Build output
+/bin/
+/dist/
+/dist-licenses/
+build/
+coverage/
+
+# Repository baseline (handbook doc 31 §2b)
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.p12
+*.log
+tmp/
+.cache/
+*.out
+*.test
+/terraform-provider-ohauthcat
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# graphify output is generated locally on demand and never committed.
+graphify-out/

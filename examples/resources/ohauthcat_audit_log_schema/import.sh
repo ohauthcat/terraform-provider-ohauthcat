@@ -1,0 +1,1 @@
+terraform import ohauthcat_audit_log_schema.invoice_paid invoice.paid

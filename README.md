@@ -1,24 +1,23 @@
 # terraform-provider-ohauthcat
 
-The Terraform provider for [OhAuthCat](https://ohauthcat.com): manage organizations, domains, SSO connections (SAML and OIDC), SCIM directories, webhooks, sign-in policies, role assignment rules, portal profiles, branding, log streams and custom domains as code. It is a thin client over the public management API (`https://api.ohauthcat.com/v1`). Provider address: `registry.terraform.io/ohauthcat/ohauthcat` (not yet published).
+The Terraform provider for [OhAuthCat](https://ohauthcat.com): manage organizations, domains, SSO connections (SAML and OIDC), SCIM directories, webhooks, sign-in policies, role assignment rules, portal profiles, branding, log streams and custom domains as code. It is a thin client over the public management API (`https://api.ohauthcat.com/v1`). Provider address: `registry.terraform.io/ohauthcat/ohauthcat` (published from [github.com/ohauthcat/terraform-provider-ohauthcat](https://github.com/ohauthcat/terraform-provider-ohauthcat)).
 
-## Status
-Launch parity (TFP-001). Every resource and data source listed below is implemented and unit-tested against an in-memory fake of the API; it has not yet been run against a live environment. Not published to the Registry. See the handbook [STATUS.md](../ohauthcat-handbook/STATUS.md).
 
-## Sibling repos
+## Install
 
-| Repo | Role |
-|---|---|
-| [ohauthcat-handbook](../ohauthcat-handbook) | Plan, decisions, status |
-| [ohauthcat-core](../ohauthcat-core) | Go backend and the OpenAPI spec this provider pins |
-| [ohauthcat-dashboard](../ohauthcat-dashboard) | Developer dashboard |
-| [ohauthcat-portal](../ohauthcat-portal) | IT-admin setup portal |
-| [ohauthcat-sdks](../ohauthcat-sdks) | Node and Python SDKs |
-| [ohauthcat-cli](../ohauthcat-cli) | `ohauthcat` CLI |
-| [ohauthcat-docs](../ohauthcat-docs) | Public docs site |
-| [ohauthcat-landing](../ohauthcat-landing) | Marketing site |
-| [ohauthcat-admin](../ohauthcat-admin) | Internal staff console |
-| [ohauthcat-e2e](../ohauthcat-e2e) | Local end-to-end suite |
+Once `v0.1.0` is published on the Terraform Registry (and the OpenTofu registry):
+
+```hcl
+terraform {
+  required_providers {
+    ohauthcat = {
+      source  = "ohauthcat/ohauthcat"
+      version = "~> 0.1"
+    }
+  }
+}
+```
+
 
 ## Getting started
 Prerequisites: Go 1.26 toolchain (fetched automatically from `go.mod`), Terraform ≥ 1.8 on `PATH` for tests.
@@ -82,18 +81,13 @@ resource "ohauthcat_organization" "acme" {
 | `base_url` | `OHAUTHCAT_BASE_URL` | `https://api.ohauthcat.com` |
 
 ## Tech stack
-- Go 1.26 (`toolchain go1.26.10`).
-- `terraform-plugin-framework`, `terraform-plugin-go`, `terraform-plugin-log` (MPL-2.0, owner review pending).
+- Go 1.26 (`toolchain go1.26.11`).
+- `terraform-plugin-framework` 1.19, `terraform-plugin-go` 0.31, `terraform-plugin-log` 0.11 (MPL-2.0, approved for this repo; see `THIRD_PARTY_LICENSES`).
 - `terraform-plugin-testing` for unit and acceptance tests; `terraform-plugin-docs` for docs (dev only).
 
 ## Testing and quality gates
 CI runs format, vet, lint, govulncheck, licences, docs drift and targeted tests. Run one test: `make test PKG=./internal/provider/... RUN=TestOrganization`.
 
-## Conventions
-Branches `main` → `staging` → `dev`, feature branches from `dev`, fast-forward merges, Conventional Commits. See [AGENTS.md](AGENTS.md) and the [handbook](../ohauthcat-handbook/AGENTS.md).
-
-## Publishing (owner)
-See TFP-002 in [TASKS.md](TASKS.md).
 
 ## Licence
-Open source per D32; the licence is not chosen yet, so no licence is granted until a `LICENSE` file is added.
+Mozilla Public License 2.0; see [LICENSE](LICENSE).

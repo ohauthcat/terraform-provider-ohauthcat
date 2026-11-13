@@ -1,0 +1,1 @@
+terraform import ohauthcat_oauth_scope.invoices_read invoices:read

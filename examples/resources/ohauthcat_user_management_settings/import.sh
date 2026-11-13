@@ -1,0 +1,1 @@
+terraform import ohauthcat_user_management_settings.this user_management_settings

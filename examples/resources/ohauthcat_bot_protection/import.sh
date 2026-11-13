@@ -1,0 +1,1 @@
+terraform import ohauthcat_bot_protection.this bot_protection

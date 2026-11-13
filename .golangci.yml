@@ -1,0 +1,34 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - gosec
+    - revive
+    - ineffassign
+    - unused
+    - bodyclose
+    - noctx
+    - errorlint
+    - gocritic
+    - misspell
+  exclusions:
+    rules:
+      # Tests use fixed fake API keys.
+      - path: _test\.go
+        linters: [gosec]
+        text: "G101"
+
+formatters:
+  enable:
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - ohauthcat.com/terraform-provider-ohauthcat
