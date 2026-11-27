@@ -1,0 +1,48 @@
+# Nightly acceptance tests: real terraform apply, import, update and destroy
+# cycles against the dedicated acceptance environment on the OhAuthCat dev
+# API. The tests refuse every other host (accTargetAllowed). A sweep before
+# and after deletes tf-acc-* objects an interrupted run left behind.
+#
+# Repository settings (owner):
+#   secret   OHAUTHCAT_ACC_API_KEY   sk_test_ key of the acceptance environment
+#   variable OHAUTHCAT_ACC_BASE_URL  https://dev-int-api.ohauthcat.com
+name: Acceptance tests
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # daily, 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acceptance
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    if: github.repository == 'ohauthcat/terraform-provider-ohauthcat'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OHAUTHCAT_BASE_URL: ${{ vars.OHAUTHCAT_ACC_BASE_URL }}
+      OHAUTHCAT_API_KEY: ${{ secrets.OHAUTHCAT_ACC_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.1
+          terraform_wrapper: false
+      - name: Sweep leftovers
+        run: go test ./internal/provider -sweep=acceptance -count=1 -timeout 10m
+      - name: Acceptance tests
+        run: TF_ACC=1 go test ./internal/provider -run '^TestAcc' -count=1 -v -timeout 20m
+      - name: Sweep
+        if: always()
+        run: go test ./internal/provider -sweep=acceptance -count=1 -timeout 10m

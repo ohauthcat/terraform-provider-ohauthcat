@@ -9,7 +9,7 @@ PKGS_SHIPPED := .
 
 export CHECKPOINT_DISABLE := 1
 
-.PHONY: build fmt vet lint vuln test testacc docs check-docs check-spec licenses licenses-blocklist third-party-licenses
+.PHONY: build fmt vet lint vuln test testacc sweep docs check-docs check-spec licenses licenses-blocklist third-party-licenses
 
 build:
 	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o $(BIN) .
@@ -34,13 +34,18 @@ ifndef PKG
 endif
 	timeout 300 $(GO) test $(PKG) $(if $(RUN),-run '$(RUN)')
 
-# Acceptance tests: TF_ACC=1 against a LOCAL core stack only, never a cloud
-# environment. Needs OHAUTHCAT_BASE_URL and OHAUTHCAT_API_KEY.
+# Acceptance tests: TF_ACC=1 against a local core stack (or, in the nightly
+# GitHub workflow, the dev acceptance environment; D211). The tests refuse any
+# other host. Needs OHAUTHCAT_BASE_URL and OHAUTHCAT_API_KEY.
+# sweep: deletes tf-acc-* leftovers in that same target.
 testacc:
 ifndef PKG
 	$(error PKG is required, e.g. make testacc PKG=./internal/provider/...)
 endif
 	TF_ACC=1 timeout 600 $(GO) test $(PKG) -run '^TestAcc' -count=1
+
+sweep:
+	timeout 600 $(GO) test ./internal/provider -sweep=acceptance -count=1
 
 docs:
 	$(GO) tool tfplugindocs generate --provider-name ohauthcat --rendered-provider-name OhAuthCat

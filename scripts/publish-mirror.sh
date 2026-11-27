@@ -9,7 +9,8 @@
 #
 # Usage: scripts/publish-mirror.sh <version>   (default: BITBUCKET_TAG without v)
 # Credentials: MIRROR_GITHUB_TOKEN (Contents read and write on the public
-# repository), from the environment only, sent as an HTTP header.
+# repository), from the environment only, sent as an HTTP header to git and
+# removed from the environment before anything else runs.
 # DRY_RUN=1 builds the commit locally, prints its files and skips every push;
 # with PUBLISH_REMOTE it also reads that remote (tests use a local bare repo).
 set -euo pipefail
@@ -35,6 +36,9 @@ if [ -z "${PUBLISH_REMOTE:-}" ] && [ "${DRY_RUN:-0}" != 1 ]; then
   basic="$(printf 'x-access-token:%s' "$MIRROR_GITHUB_TOKEN" | base64 | tr -d '\n')"
   gitauth=(-c "http.https://github.com/.extraHeader=Authorization: Basic $basic")
 fi
+# From here the token reaches only the git calls, as the header above. The
+# exported tree's build, and every other child process, never sees it.
+unset MIRROR_GITHUB_TOKEN
 if [ "${DRY_RUN:-0}" = 1 ] && [ -z "${PUBLISH_REMOTE:-}" ]; then
   git init -q -b main "$work/mirror"
   parent="none (offline dry run)"
