@@ -354,7 +354,7 @@ var userManagementSettingsSpec = tableSpec{
 
 var orgUserManagementSettingsSpec = tableSpec{
 	typeName: "organization_user_management_settings",
-	desc: "An organization's end-user sign-in overrides (Business and above): required MFA, required SSO and the allowed methods. " +
+	desc: "An organization's end-user sign-in overrides: required MFA, required SSO and the allowed methods. " +
 		"With `sso_required`, end users whose email is on one of the organization's verified domains must sign in with SSO; other " +
 		"first factors (hosted and headless) answer `end_user_sso_required`. Destroying it removes the overrides. Import with the organization ID.",
 	idDesc:       "The organization ID.",

@@ -16,7 +16,7 @@ secrets/
 build/
 coverage/
 
-# Repository baseline (handbook doc 31 §2b)
+# Repository baseline
 Thumbs.db
 .idea/
 .vscode/*

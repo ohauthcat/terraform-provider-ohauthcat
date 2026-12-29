@@ -61,7 +61,7 @@ resource "ohauthcat_organization" "acme" {
 | `make check-docs` | Regenerates and fails on drift |
 | `make licenses` | Dependency licence check |
 | `make third-party-licenses` | Writes `THIRD_PARTY_LICENSES` |
-| `make check-spec` | Compares the pinned spec with `../ohauthcat-core` `dev` (local only) |
+| `make check-spec` | For maintainers: compares the pinned API specification with the current one |
 
 ## Project layout
 - `main.go`: provider server entry point.
@@ -81,7 +81,7 @@ resource "ohauthcat_organization" "acme" {
 | `base_url` | `OHAUTHCAT_BASE_URL` | `https://api.ohauthcat.com` |
 
 ## Tech stack
-- Go 1.26 (`toolchain go1.26.11`).
+- Go 1.26 (`toolchain go1.26.12`).
 - `terraform-plugin-framework` 1.19, `terraform-plugin-go` 0.31, `terraform-plugin-log` 0.11 (MPL-2.0, approved for this repo; see `THIRD_PARTY_LICENSES`).
 - `terraform-plugin-testing` for unit and acceptance tests; `terraform-plugin-docs` for docs (dev only).
 

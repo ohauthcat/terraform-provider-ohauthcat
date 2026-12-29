@@ -1,6 +1,6 @@
 # Release build for the Terraform Registry, following HashiCorp's
 # terraform-provider-scaffolding-framework. Run from the manual Bitbucket
-# step on a v* tag (see RELEASING.md); `make release-snapshot` checks it
+# step on a v* tag; `make release-snapshot` checks it
 # locally without signing or publishing.
 version: 2
 project_name: terraform-provider-ohauthcat

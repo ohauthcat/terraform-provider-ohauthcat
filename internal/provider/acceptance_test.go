@@ -25,7 +25,7 @@ import (
 )
 
 // Acceptance tests run only with TF_ACC=1, against a local core stack or the
-// dedicated acceptance environment on dev (D211); accTargetAllowed refuses
+// dedicated acceptance environment; accTargetAllowed refuses
 // every other host, production included:
 //
 //	TF_ACC=1 OHAUTHCAT_BASE_URL=http://127.0.0.1:8080 OHAUTHCAT_API_KEY=sk_test_… \

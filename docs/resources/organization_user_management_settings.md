@@ -3,12 +3,12 @@
 page_title: "ohauthcat_organization_user_management_settings Resource - OhAuthCat"
 subcategory: ""
 description: |-
-  An organization's end-user sign-in overrides (Business and above): required MFA, required SSO and the allowed methods. With sso_required, end users whose email is on one of the organization's verified domains must sign in with SSO; other first factors (hosted and headless) answer end_user_sso_required. Destroying it removes the overrides. Import with the organization ID.
+  An organization's end-user sign-in overrides: required MFA, required SSO and the allowed methods. With sso_required, end users whose email is on one of the organization's verified domains must sign in with SSO; other first factors (hosted and headless) answer end_user_sso_required. Destroying it removes the overrides. Import with the organization ID.
 ---
 
 # ohauthcat_organization_user_management_settings (Resource)
 
-An organization's end-user sign-in overrides (Business and above): required MFA, required SSO and the allowed methods. With `sso_required`, end users whose email is on one of the organization's verified domains must sign in with SSO; other first factors (hosted and headless) answer `end_user_sso_required`. Destroying it removes the overrides. Import with the organization ID.
+An organization's end-user sign-in overrides: required MFA, required SSO and the allowed methods. With `sso_required`, end users whose email is on one of the organization's verified domains must sign in with SSO; other first factors (hosted and headless) answer `end_user_sso_required`. Destroying it removes the overrides. Import with the organization ID.
 
 ## Example Usage
 
