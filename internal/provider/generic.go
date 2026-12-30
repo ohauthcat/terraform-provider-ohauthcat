@@ -496,6 +496,22 @@ func (f tableField) null() attr.Value {
 	}
 }
 
+// emptyCollection reports a known list, set or map without elements.
+func emptyCollection(v attr.Value) bool {
+	if v == nil || v.IsNull() || v.IsUnknown() {
+		return false
+	}
+	switch tv := v.(type) {
+	case types.List:
+		return len(tv.Elements()) == 0
+	case types.Set:
+		return len(tv.Elements()) == 0
+	case types.Map:
+		return len(tv.Elements()) == 0
+	}
+	return false
+}
+
 func anyStrings(raw any) ([]string, bool) {
 	arr, ok := raw.([]any)
 	if !ok {
@@ -542,6 +558,11 @@ func (f tableField) fromAPI(raw any, present bool, prior attr.Value) (attr.Value
 	// API answers with its empty form.
 	unconfigured := f.mode == mOptional && (prior == nil || prior.IsNull())
 	if !present || raw == nil {
+		// The API leaves an emptied collection out. Terraform refuses a plan
+		// of "empty" that comes back as null.
+		if emptyCollection(prior) {
+			return prior, nil
+		}
 		return f.null(), nil
 	}
 	switch f.kind {

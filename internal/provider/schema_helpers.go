@@ -65,10 +65,17 @@ func optReplaceString(desc string, sensitive bool, v ...validator.String) schema
 // (adoptKey in private state) when state cannot hold the value yet: the first
 // apply then only records it.
 func writeOnlyReplaceString(desc string, v ...validator.String) schema.StringAttribute {
+	a := notReturnedReplaceString(desc, v...)
+	a.Sensitive = true
+	return a
+}
+
+// notReturnedReplaceString is writeOnlyReplaceString for a value that is not
+// secret.
+func notReturnedReplaceString(desc string, v ...validator.String) schema.StringAttribute {
 	return schema.StringAttribute{
 		Description: desc + " Changing it replaces the resource.",
 		Optional:    true,
-		Sensitive:   true,
 		Validators:  v,
 		PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIf(
 			func(ctx context.Context, req planmodifier.StringRequest, resp *stringplanmodifier.RequiresReplaceIfFuncResponse) {

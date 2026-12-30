@@ -58,7 +58,7 @@ func (r *customDomainResource) Schema(_ context.Context, _ resource.SchemaReques
 			"id":         idAttribute("Custom domain ID (`cdom_…`)."),
 			"type":       replaceString("What the hostname serves: "+joinValues(customDomainTypes)+".", oneOf(customDomainTypes)),
 			"hostname":   replaceString("The hostname, such as `sso.acme.com`.", nonEmpty{}),
-			"spf_record": optReplaceString("Email only: the exact SPF TXT value to verify.", false, nonEmpty{}),
+			"spf_record": notReturnedReplaceString("Email only: the exact SPF TXT value to verify.", nonEmpty{}),
 			"dkim_records": schema.ListNestedAttribute{
 				Description: "Email only: 1–3 DKIM records to verify. Changing them replaces the resource.",
 				Optional:    true,
@@ -67,7 +67,10 @@ func (r *customDomainResource) Schema(_ context.Context, _ resource.SchemaReques
 					"name":  schema.StringAttribute{Description: "Record name.", Required: true, Validators: validators(nonEmpty{})},
 					"value": schema.StringAttribute{Description: "Record value.", Required: true, Validators: validators(nonEmpty{})},
 				}},
-				PlanModifiers: []planmodifier.List{listplanmodifier.RequiresReplace()},
+				PlanModifiers: []planmodifier.List{listplanmodifier.RequiresReplaceIf(
+					func(ctx context.Context, req planmodifier.ListRequest, resp *listplanmodifier.RequiresReplaceIfFuncResponse) {
+						resp.RequiresReplace = !recordingAfterImport(ctx, req.StateValue, req.Private)
+					}, adoptDescription, adoptDescription)},
 			},
 			"state": computedString("`pending`, `active` or `failed`."),
 			"dns_records": schema.ListNestedAttribute{
@@ -153,10 +156,20 @@ func (r *customDomainResource) Read(ctx context.Context, req resource.ReadReques
 }
 
 // Update is never called with a change: every attribute requires replacement.
+// After an import it records the email records, which the API never returns.
 func (r *customDomainResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan customDomainModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	d, err := r.client.GetCustomDomain(ctx, plan.ID.ValueString())
+	if err != nil {
+		apiError(&resp.Diagnostics, "read custom domain", err)
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, customDomainToState(d, plan))...)
+	resp.Diagnostics.Append(resp.Private.SetKey(ctx, adoptKey, nil)...)
 }
 
 func (r *customDomainResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -172,4 +185,5 @@ func (r *customDomainResource) Delete(ctx context.Context, req resource.DeleteRe
 
 func (r *customDomainResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+	resp.Diagnostics.Append(resp.Private.SetKey(ctx, adoptKey, []byte("true"))...)
 }

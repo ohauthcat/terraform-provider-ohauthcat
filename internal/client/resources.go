@@ -665,14 +665,15 @@ func (c *Client) SetEnvironmentSigninHost(ctx context.Context, in EnvironmentSig
 
 // LogStream is a sign-in log destination. Credentials are never returned.
 type LogStream struct {
-	ID           string `json:"id"`
-	Type         string `json:"type"`
-	Endpoint     string `json:"endpoint"`
-	Region       string `json:"region"`
-	Bucket       string `json:"bucket"`
-	Prefix       string `json:"prefix"`
-	Organization string `json:"organization"`
-	CreatedAt    string `json:"created_at"`
+	ID             string `json:"id"`
+	Type           string `json:"type"`
+	Endpoint       string `json:"endpoint"`
+	DeliveryFormat string `json:"delivery_format"`
+	Region         string `json:"region"`
+	Bucket         string `json:"bucket"`
+	Prefix         string `json:"prefix"`
+	Organization   string `json:"organization"`
+	CreatedAt      string `json:"created_at"`
 }
 
 // LogStreamCreate is the create body.
@@ -680,6 +681,7 @@ type LogStreamCreate struct {
 	Type            string `json:"type"`
 	Endpoint        string `json:"endpoint,omitempty"`
 	Token           string `json:"token,omitempty"`
+	DeliveryFormat  string `json:"delivery_format,omitempty"`
 	Region          string `json:"region,omitempty"`
 	Bucket          string `json:"bucket,omitempty"`
 	Prefix          string `json:"prefix,omitempty"`

@@ -55,7 +55,9 @@ resource "ohauthcat_user_management_settings" "this" {
 
 - `android_apps` (Attributes Set) Android apps listed in the sign-in host's `/.well-known/assetlinks.json` (passkeys and saved sign-in credentials shared with the app), at most 20. `package_name` is the application ID; `apk_key_hash` is the base64url (no padding) SHA-256 of the signing certificate and must also be in `native_app_origins` as `android:apk-key-hash:<hash>`. Removing it clears the list. (see [below for nested schema](#nestedatt--android_apps))
 - `app_name` (String) Application name shown on the hosted pages (at most 100 characters).
+- `id_token_signed_response_alg` (String) Algorithm of the ID tokens; `ES256` by default. One of `ES256`, `RS256`.
 - `native_app_origins` (Set of String) Native apps whose passkey ceremonies are accepted, as `android:apk-key-hash:<base64url SHA-256>` or `ios:<team id>.<bundle id>` (at most 20). Removing it clears the list.
+- `password_require_character_types` (Boolean) Passwords need an uppercase letter, a lowercase letter, a number and a symbol; on by default.
 - `require_name` (Boolean) Sign-up asks for a first and last name; defaults to false.
 
 ### Read-Only

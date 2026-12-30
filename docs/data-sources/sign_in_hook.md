@@ -30,6 +30,8 @@ data "ohauthcat_sign_in_hook" "this" {
 - `created_at` (String) Creation time (RFC 3339).
 - `enabled` (Boolean) Whether the hook runs.
 - `fail_mode` (String) What happens when the hook fails. One of `closed`, `open`.
-- `point` (String) Where the hook runs. One of `pre_profile_issue`, `post_directory_event`. Changing it replaces the resource.
+- `name` (String) A name for the hook, at most 64 characters.
+- `point` (String) Where the hook runs. One of `pre_profile_issue`, `post_directory_event`, `post_sign_in`. Changing it replaces the resource.
+- `position` (Number) Place among the hooks of the same point, from 1; last when unset.
 - `timeout_ms` (Number) Timeout, 100–5000 ms.
 - `url` (String) HTTPS endpoint.

@@ -25,6 +25,7 @@ data "ohauthcat_user_management_settings" "this" {}
 - `app_name` (String) Application name shown on the hosted pages (at most 100 characters).
 - `bind_browser` (Boolean) Email codes and reset links work only in the browser that asked for them.
 - `id` (String) Always `user_management_settings`.
+- `id_token_signed_response_alg` (String) Algorithm of the ID tokens; `ES256` by default. One of `ES256`, `RS256`.
 - `linking_rule` (String) Whether a social sign-in may join an existing user (only on a provider-verified email). One of `verified_email`, `never`.
 - `methods` (Set of String) Sign-in methods offered (at least one). One of `password`, `magic_code`, `passkey`, `social`, `sso`.
 - `mfa_policy` (String) Multi-factor policy. One of `off`, `optional`, `required`.
@@ -32,6 +33,7 @@ data "ohauthcat_user_management_settings" "this" {}
 - `password_check_breached` (Boolean) Refuse passwords found in known breaches.
 - `password_history` (Number) Previous passwords that cannot be reused, 0–24.
 - `password_min_length` (Number) Minimum password length, 8–64.
+- `password_require_character_types` (Boolean) Passwords need an uppercase letter, a lowercase letter, a number and a symbol; on by default.
 - `require_name` (Boolean) Sign-up asks for a first and last name; defaults to false.
 - `session_absolute_seconds` (Number) Absolute session lifetime in seconds, 300–7776000.
 - `session_idle_seconds` (Number) Idle session timeout in seconds, 300–7776000.

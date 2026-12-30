@@ -30,6 +30,7 @@ data "ohauthcat_oauth_client" "this" {
 - `consent_text` (String) Text shown on the consent screen.
 - `created_at` (String) Creation time (RFC 3339).
 - `grant_types` (Set of String) Allowed grant types. One of `authorization_code`, `refresh_token`, `client_credentials`, `urn:ietf:params:oauth:grant-type:device_code`.
+- `id_token_signed_response_alg` (String) Algorithm of the ID tokens; `ES256` by default. One of `ES256`, `RS256`.
 - `logo_uri` (String) Logo shown on the consent screen.
 - `name` (String) Display name.
 - `post_logout_redirect_uris` (Set of String) Where RP-initiated logout (`end_session_endpoint`) may send the browser afterwards, matched exactly (at most 20; the redirect URI rules apply). Removing it clears the list.

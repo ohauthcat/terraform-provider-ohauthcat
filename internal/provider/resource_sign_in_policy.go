@@ -18,7 +18,7 @@ import (
 
 var _ resource.ResourceWithImportState = (*signInPolicyResource)(nil)
 
-var policyKinds = []string{"force_sso", "session", "idp_initiated", "jit", "expression"}
+var policyKinds = []string{"force_sso", "session", "idp_initiated", "jit", "expression", "guest_sso"}
 
 type signInPolicyResource struct{ base }
 

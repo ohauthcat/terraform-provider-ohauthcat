@@ -9,6 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"ohauthcat.com/terraform-provider-ohauthcat/internal/client"
@@ -25,6 +27,7 @@ type logStreamModel struct {
 	Type            types.String `tfsdk:"type"`
 	Endpoint        types.String `tfsdk:"endpoint"`
 	Token           types.String `tfsdk:"token"`
+	DeliveryFormat  types.String `tfsdk:"delivery_format"`
 	Region          types.String `tfsdk:"region"`
 	Bucket          types.String `tfsdk:"bucket"`
 	Prefix          types.String `tfsdk:"prefix"`
@@ -46,10 +49,16 @@ func (r *logStreamResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 		Description: "A destination for the environment's sign-in records (Datadog, Splunk HEC, HTTPS or S3). " +
 			"The API has no update, so every change replaces the stream. Credentials are write-only and are not read back.",
 		Attributes: map[string]schema.Attribute{
-			"id":                idAttribute("Log stream ID (`lst_…`)."),
-			"type":              replaceString("Destination type: "+joinValues(logStreamTypes)+".", oneOf(logStreamTypes)),
-			"endpoint":          optReplaceString("HTTPS URL without user information, query or fragment (datadog, splunk_hec, http).", false, nonEmpty{}),
-			"token":             writeOnlyReplaceString("API token or bearer token for the destination.", nonEmpty{}),
+			"id":       idAttribute("Log stream ID (`lst_…`)."),
+			"type":     replaceString("Destination type: "+joinValues(logStreamTypes)+".", oneOf(logStreamTypes)),
+			"endpoint": optReplaceString("HTTPS URL without user information, query or fragment (datadog, splunk_hec, http).", false, nonEmpty{}),
+			"token":    writeOnlyReplaceString("API token or bearer token for the destination.", nonEmpty{}),
+			"delivery_format": schema.StringAttribute{
+				Description: "HTTP only: `batch` (the default) sends an array of records in each request, `single` one record. Changing it replaces the resource.",
+				Optional:    true, Computed: true,
+				Validators:    validators(oneOf{"batch", "single"}),
+				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIfConfigured(), stringplanmodifier.UseStateForUnknown()},
+			},
 			"region":            optReplaceString("S3: AWS region.", false, nonEmpty{}),
 			"bucket":            optReplaceString("S3: bucket name.", false, nonEmpty{}),
 			"prefix":            optReplaceString("S3: key prefix.", false, nonEmpty{}),
@@ -67,6 +76,7 @@ func logStreamToState(s *client.LogStream, prior logStreamModel) logStreamModel 
 	m.ID = types.StringValue(s.ID)
 	m.Type = types.StringValue(s.Type)
 	m.Endpoint = nullableString(s.Endpoint)
+	m.DeliveryFormat = nullableString(s.DeliveryFormat)
 	m.Region = nullableString(s.Region)
 	m.Bucket = nullableString(s.Bucket)
 	m.Prefix = nullableString(s.Prefix)
@@ -82,7 +92,7 @@ func (r *logStreamResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 	s, err := r.client.CreateLogStream(ctx, client.LogStreamCreate{
-		Type: plan.Type.ValueString(), Endpoint: strValue(plan.Endpoint), Token: strValue(plan.Token),
+		Type: plan.Type.ValueString(), Endpoint: strValue(plan.Endpoint), Token: strValue(plan.Token), DeliveryFormat: strValue(plan.DeliveryFormat),
 		Region: strValue(plan.Region), Bucket: strValue(plan.Bucket), Prefix: strValue(plan.Prefix),
 		AccessKeyID: strValue(plan.AccessKeyID), SecretAccessKey: strValue(plan.SecretAccessKey), SessionToken: strValue(plan.SessionToken),
 	})

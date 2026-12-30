@@ -39,6 +39,7 @@ var (
 	riskReasons   = []string{"impossible_travel", "brute_force", "new_country", "unrecognized_device"}
 	oauthGrants   = []string{"authorization_code", "refresh_token", "client_credentials", "urn:ietf:params:oauth:grant-type:device_code"}
 	noticeKinds   = []string{"cert_expiry", "connection_error", "domain_record_missing", "scim_auth_failure"}
+	idTokenAlgs   = []string{"ES256", "RS256"}
 	jwtAlgorithms = []string{"RS256", "ES256", "EdDSA"}
 )
 
@@ -291,6 +292,7 @@ var oauthClientSpec = tableSpec{
 		{name: "consent_text", kind: kString, mode: mOptional, desc: "Text shown on the consent screen."},
 		{name: "logo_uri", kind: kString, mode: mOptional, desc: "Logo shown on the consent screen."},
 		{name: "third_party", kind: kBool, mode: mOptComputed, desc: "A third-party app (always shows consent)."},
+		{name: "id_token_signed_response_alg", kind: kString, mode: mOptComputed, enum: idTokenAlgs, desc: "Algorithm of the ID tokens; `ES256` by default."},
 		{name: "registration", kind: kString, mode: mComputed, stable: true, desc: "`managed` or `dynamic`."},
 		createdAt(),
 	},
@@ -303,7 +305,9 @@ var signInHookSpec = tableSpec{
 	idDesc: "Hook ID.", collection: client.PathSignInHooks, item: client.PathSignInHook, updateMethod: http.MethodPatch,
 	secrets: map[string]string{"secret": "secret"},
 	fields: []tableField{
-		{name: "point", kind: kString, mode: mRequired, replace: true, enum: []string{"pre_profile_issue", "post_directory_event"}, desc: "Where the hook runs."},
+		{name: "point", kind: kString, mode: mRequired, replace: true, enum: []string{"pre_profile_issue", "post_directory_event", "post_sign_in"}, desc: "Where the hook runs."},
+		{name: "name", kind: kString, mode: mOptional, desc: "A name for the hook, at most 64 characters."},
+		{name: "position", kind: kInt, mode: mOptComputed, desc: "Place among the hooks of the same point, from 1; last when unset."},
 		{name: "url", kind: kString, mode: mRequired, desc: "HTTPS endpoint."},
 		{name: "fail_mode", kind: kString, mode: mOptComputed, enum: []string{"closed", "open"}, desc: "What happens when the hook fails."},
 		{name: "timeout_ms", kind: kInt, mode: mOptComputed, desc: "Timeout, 100–5000 ms."},
@@ -337,12 +341,14 @@ var userManagementSettingsSpec = tableSpec{
 		{name: "methods", kind: kStrSet, mode: mRequired, enum: []string{"password", "magic_code", "passkey", "social", "sso"}, desc: "Sign-in methods offered (at least one)."},
 		{name: "password_min_length", kind: kInt, mode: mRequired, desc: "Minimum password length, 8–64."},
 		{name: "password_history", kind: kInt, mode: mRequired, desc: "Previous passwords that cannot be reused, 0–24."},
+		{name: "password_require_character_types", kind: kBool, mode: mOptComputed, desc: "Passwords need an uppercase letter, a lowercase letter, a number and a symbol; on by default."},
 		{name: "password_check_breached", kind: kBool, mode: mRequired, desc: "Refuse passwords found in known breaches."},
 		{name: "bind_browser", kind: kBool, mode: mRequired, desc: "Email codes and reset links work only in the browser that asked for them."},
 		{name: "mfa_policy", kind: kString, mode: mRequired, enum: []string{"off", "optional", "required"}, desc: "Multi-factor policy."},
 		{name: "linking_rule", kind: kString, mode: mRequired, enum: []string{"verified_email", "never"}, desc: "Whether a social sign-in may join an existing user (only on a provider-verified email)."},
 		{name: "session_absolute_seconds", kind: kInt, mode: mRequired, desc: "Absolute session lifetime in seconds, 300–7776000."},
 		{name: "session_idle_seconds", kind: kInt, mode: mRequired, desc: "Idle session timeout in seconds, 300–7776000."},
+		{name: "id_token_signed_response_alg", kind: kString, mode: mOptComputed, enum: idTokenAlgs, desc: "Algorithm of the ID tokens; `ES256` by default."},
 		{name: "app_name", kind: kString, mode: mOptional, desc: "Application name shown on the hosted pages (at most 100 characters)."},
 		{name: "require_name", kind: kBool, mode: mOptComputed, desc: "Sign-up asks for a first and last name; defaults to false."},
 		{name: "native_app_origins", kind: kStrSet, mode: mOptional, sendDefault: []any{}, desc: "Native apps whose passkey ceremonies are accepted, as `android:apk-key-hash:<base64url SHA-256>` or `ios:<team id>.<bundle id>` (at most 20). Removing it clears the list."},

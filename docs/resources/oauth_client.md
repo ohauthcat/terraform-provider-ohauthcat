@@ -35,6 +35,7 @@ resource "ohauthcat_oauth_client" "app" {
 ### Optional
 
 - `consent_text` (String) Text shown on the consent screen.
+- `id_token_signed_response_alg` (String) Algorithm of the ID tokens; `ES256` by default. One of `ES256`, `RS256`.
 - `logo_uri` (String) Logo shown on the consent screen.
 - `post_logout_redirect_uris` (Set of String) Where RP-initiated logout (`end_session_endpoint`) may send the browser afterwards, matched exactly (at most 20; the redirect URI rules apply). Removing it clears the list.
 - `redirect_uris` (Set of String) Allowed redirect URIs (at most 20).

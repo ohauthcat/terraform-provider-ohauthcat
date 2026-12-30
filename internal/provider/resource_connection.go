@@ -82,7 +82,10 @@ func adopting(ctx context.Context, get func(context.Context, string) ([]byte, di
 	return !d.HasError() && string(b) == "true"
 }
 
-var catalogueIDPs = []string{"okta", "entra", "google_workspace", "onelogin", "jumpcloud", "adfs", "generic_saml", "generic_oidc", "generic_scim"}
+var catalogueIDPs = []string{"okta", "entra", "google_workspace", "onelogin", "jumpcloud", "adfs", "generic_saml", "generic_oidc", "generic_scim",
+	"okta_oidc", "entra_oidc", "google_oidc", "pingfederate", "pingone", "keycloak", "adp", "auth0", "cas", "classlink", "clever_oidc",
+	"cloudflare_access", "cyberark", "duo", "lastpass", "login_gov", "miniorange", "netiq", "oracle", "rippling", "salesforce", "shibboleth",
+	"shibboleth_unsolicited", "simplesamlphp", "vmware"}
 
 type connectionResource struct{ base }
 

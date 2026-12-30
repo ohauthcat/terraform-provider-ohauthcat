@@ -36,6 +36,7 @@ type Client struct {
 	apiKey    string
 	userAgent string
 	http      *http.Client
+	sleep     func(context.Context, time.Duration) error // tests only
 }
 
 // Config holds what New needs. HTTPClient may be nil.
@@ -167,58 +168,85 @@ func newIdempotencyKey() (string, error) {
 	return "tf_" + hex.EncodeToString(b[:]), nil
 }
 
-// do sends one request. in is JSON-encoded when non-nil; out is decoded
-// from a 2xx body when non-nil.
+// do sends one request, again after a transient failure when that is safe.
+// in is JSON-encoded when non-nil; out is decoded from a 2xx body when non-nil.
 func (c *Client) do(ctx context.Context, method, path string, query url.Values, in, out any) error {
 	u := *c.baseURL
 	u.Path = c.baseURL.Path + path
 	if len(query) > 0 {
 		u.RawQuery = query.Encode()
 	}
-	var body io.Reader
+	var body []byte
 	if in != nil {
-		buf, err := json.Marshal(in)
-		if err != nil {
+		var err error
+		if body, err = json.Marshal(in); err != nil {
 			return fmt.Errorf("encode request: %w", err)
 		}
-		body = bytes.NewReader(buf)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, u.String(), body)
+	key := ""
+	if method == http.MethodPost {
+		var err error
+		if key, err = newIdempotencyKey(); err != nil {
+			return fmt.Errorf("idempotency key: %w", err)
+		}
+	}
+	for attempt := 1; ; attempt++ {
+		status, retryAfter, data, err := c.attempt(ctx, method, u.String(), body, key)
+		if err == nil && status >= 200 && status <= 299 {
+			if out == nil || status == http.StatusNoContent || len(bytes.TrimSpace(data)) == 0 {
+				return nil
+			}
+			if err = json.Unmarshal(data, out); err != nil {
+				return fmt.Errorf("decode %s %s response: %w", method, path, err)
+			}
+			return nil
+		}
+		failure := decodeError(status, data)
+		if err != nil {
+			failure = fmt.Errorf("%s %s: %w", method, path, err)
+		}
+		if !repeatable(method, path, status, err) {
+			// A repeated delete finds nothing when an earlier attempt worked.
+			if attempt > 1 && method == http.MethodDelete && status == http.StatusNotFound {
+				return nil
+			}
+			return failure
+		}
+		wait, again := retryWait(retryAfter, attempt)
+		if !again || c.pause(ctx, wait) != nil {
+			return failure
+		}
+	}
+}
+
+// attempt sends one request. An error means there was no complete answer.
+func (c *Client) attempt(ctx context.Context, method, target string, body []byte, key string) (status int, retryAfter string, data []byte, err error) {
+	var reader io.Reader
+	if body != nil {
+		reader = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, target, reader)
 	if err != nil {
-		return fmt.Errorf("build request: %w", err)
+		return 0, "", nil, fmt.Errorf("build request: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.userAgent)
-	if in != nil {
+	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	if method == http.MethodPost {
-		key, err := newIdempotencyKey()
-		if err != nil {
-			return fmt.Errorf("idempotency key: %w", err)
-		}
+	if key != "" {
 		req.Header.Set("Idempotency-Key", key)
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("%s %s: %w", method, path, err)
+		return 0, "", nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes))
-	if err != nil {
-		return fmt.Errorf("read response: %w", err)
+	if data, err = io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes)); err != nil {
+		return 0, "", nil, fmt.Errorf("read response: %w", err)
 	}
-	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return decodeError(resp.StatusCode, data)
-	}
-	if out == nil || resp.StatusCode == http.StatusNoContent || len(bytes.TrimSpace(data)) == 0 {
-		return nil
-	}
-	if err := json.Unmarshal(data, out); err != nil {
-		return fmt.Errorf("decode %s %s response: %w", method, path, err)
-	}
-	return nil
+	return resp.StatusCode, resp.Header.Get("Retry-After"), data, nil
 }
 
 func seg(id string) string { return url.PathEscape(id) }

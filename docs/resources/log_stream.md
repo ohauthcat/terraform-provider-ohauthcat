@@ -36,6 +36,7 @@ resource "ohauthcat_log_stream" "datadog" {
 
 - `access_key_id` (String, Sensitive) S3: access key ID. Changing it replaces the resource.
 - `bucket` (String) S3: bucket name. Changing it replaces the resource.
+- `delivery_format` (String) HTTP only: `batch` (the default) sends an array of records in each request, `single` one record. Changing it replaces the resource.
 - `endpoint` (String) HTTPS URL without user information, query or fragment (datadog, splunk_hec, http). Changing it replaces the resource.
 - `prefix` (String) S3: key prefix. Changing it replaces the resource.
 - `region` (String) S3: AWS region. Changing it replaces the resource.

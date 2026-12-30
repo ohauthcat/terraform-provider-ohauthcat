@@ -27,7 +27,7 @@ resource "ohauthcat_portal_profile" "default" {
 ### Required
 
 - `allowed_features` (Set of String) Features offered: `sso`, `dsync` (at least one).
-- `allowed_idps` (Set of String) IdPs offered (at least one): `okta`, `entra`, `google_workspace`, `onelogin`, `jumpcloud`, `adfs`, `generic_saml`, `generic_oidc`, `generic_scim`.
+- `allowed_idps` (Set of String) IdPs offered (at least one): `okta`, `entra`, `google_workspace`, `onelogin`, `jumpcloud`, `adfs`, `generic_saml`, `generic_oidc`, `generic_scim`, `okta_oidc`, `entra_oidc`, `google_oidc`, `pingfederate`, `pingone`, `keycloak`, `adp`, `auth0`, `cas`, `classlink`, `clever_oidc`, `cloudflare_access`, `cyberark`, `duo`, `lastpass`, `login_gov`, `miniorange`, `netiq`, `oracle`, `rippling`, `salesforce`, `shibboleth`, `shibboleth_unsolicited`, `simplesamlphp`, `vmware`.
 - `name` (String) Name, 1–200 characters.
 
 ### Optional

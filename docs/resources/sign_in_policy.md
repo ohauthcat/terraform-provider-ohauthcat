@@ -34,7 +34,7 @@ resource "ohauthcat_sign_in_policy" "session" {
 ### Required
 
 - `config` (String) The kind's configuration as JSON (use `jsonencode`). Keys: `domains`, `max_age_seconds`, `allow`, `verified_domain_email`, `idp_groups`, `scim_groups`, `rules` (each `{action, expr}`).
-- `kind` (String) Policy kind: `force_sso`, `session`, `idp_initiated`, `jit`, `expression`. Changing it replaces the resource.
+- `kind` (String) Policy kind: `force_sso`, `session`, `idp_initiated`, `jit`, `expression`, `guest_sso`. Changing it replaces the resource.
 
 ### Optional
 

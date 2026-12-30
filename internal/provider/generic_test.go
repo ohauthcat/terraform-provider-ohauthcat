@@ -203,3 +203,28 @@ func TestBodyWriteOnlyAndLocalFields(t *testing.T) {
 		t.Fatalf("state %v", state)
 	}
 }
+
+func TestFromAPIKeepsAnEmptiedCollection(t *testing.T) {
+	empty := map[fieldKind]attr.Value{
+		kStrMap:  types.MapValueMust(types.StringType, map[string]attr.Value{}),
+		kStrList: types.ListValueMust(types.StringType, []attr.Value{}),
+		kStrSet:  types.SetValueMust(types.StringType, []attr.Value{}),
+	}
+	for kind, prior := range empty {
+		f := tableField{name: "x", kind: kind, mode: mOptComputed}
+		got, err := f.fromAPI(nil, false, prior)
+		if err != nil || !got.Equal(prior) {
+			t.Errorf("kind %v: planned empty came back as %v (%v)", kind, got, err)
+		}
+		for _, other := range []attr.Value{nil, f.null()} {
+			if got, err := f.fromAPI(nil, false, other); err != nil || !got.IsNull() {
+				t.Errorf("kind %v: absent without a planned value came back as %v (%v)", kind, got, err)
+			}
+		}
+	}
+	full := types.MapValueMust(types.StringType, map[string]attr.Value{"sso": types.StringValue("https://example.com")})
+	f := tableField{name: "x", kind: kStrMap, mode: mOptComputed}
+	if got, err := f.fromAPI(nil, false, full); err != nil || !got.IsNull() {
+		t.Errorf("a value removed on the server must show as a change, got %v (%v)", got, err)
+	}
+}

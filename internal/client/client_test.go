@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -27,6 +28,7 @@ func newTestClient(t *testing.T, h http.HandlerFunc) *Client {
 	if err != nil {
 		t.Fatal(err)
 	}
+	c.sleep = func(context.Context, time.Duration) error { return nil }
 	return c
 }
 

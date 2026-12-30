@@ -60,7 +60,7 @@ resource "ohauthcat_connection" "entra" {
 
 ### Optional
 
-- `catalogue_idp` (String) Catalogue IdP for the setup portal's guided steps: `okta`, `entra`, `google_workspace`, `onelogin`, `jumpcloud`, `adfs`, `generic_saml`, `generic_oidc`, `generic_scim`. Changing it replaces the connection.
+- `catalogue_idp` (String) Catalogue IdP for the setup portal's guided steps: `okta`, `entra`, `google_workspace`, `onelogin`, `jumpcloud`, `adfs`, `generic_saml`, `generic_oidc`, `generic_scim`, `okta_oidc`, `entra_oidc`, `google_oidc`, `pingfederate`, `pingone`, `keycloak`, `adp`, `auth0`, `cas`, `classlink`, `clever_oidc`, `cloudflare_access`, `cyberark`, `duo`, `lastpass`, `login_gov`, `miniorange`, `netiq`, `oracle`, `rippling`, `salesforce`, `shibboleth`, `shibboleth_unsolicited`, `simplesamlphp`, `vmware`. Changing it replaces the connection.
 - `idp_initiated` (Attributes) SAML: IdP-initiated sign-in (Business plan). Set `enabled = false` to turn it off. (see [below for nested schema](#nestedatt--idp_initiated))
 - `name` (String) Display name.
 - `oidc_client_id` (String) OIDC: the client ID registered at the IdP.
