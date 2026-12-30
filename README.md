@@ -5,14 +5,14 @@ The Terraform provider for [OhAuthCat](https://ohauthcat.com): manage organizati
 
 ## Install
 
-Once `v0.1.0` is published on the Terraform Registry (and the OpenTofu registry):
+The provider is on the [Terraform Registry](https://registry.terraform.io/providers/ohauthcat/ohauthcat/latest):
 
 ```hcl
 terraform {
   required_providers {
     ohauthcat = {
       source  = "ohauthcat/ohauthcat"
-      version = "~> 0.1"
+      version = "~> 1.0"
     }
   }
 }
