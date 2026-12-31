@@ -971,7 +971,7 @@ paths:
     put:
       operationId: putRadarAlertSubscription
       summary: Subscribe to IdP Radar alerts
-      description: 'Opts the environment in to IdP Radar alerts: an idp_radar.alert event and an email to `email` when sign-ins through an IdP type fail well above their baseline across at least 50 organizations. `idps` limits the alerts to those IdP types; empty or absent means every IdP type. Replaces any existing subscription.'
+      description: 'Opts the environment in to IdP Radar alerts: an idp_radar.alert event and an email to `email` when sign-ins through an IdP type fail well above their baseline across at least 50 organizations (at most 10 of one customer count). `idps` limits the alerts to those IdP types; empty or absent means every IdP type. Replaces any existing subscription. An unclaimed sandbox cannot subscribe and answers `plan_limit_reached`.'
       tags: [management]
       x-ohauthcat-scope: environment:write
       x-since: '1.0'
@@ -997,6 +997,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RadarAlertSubscription'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         default:
           $ref: '#/components/responses/Default'
     delete:
@@ -2761,6 +2763,7 @@ paths:
     post:
       operationId: createPolicy
       summary: createPolicy
+      description: 'The sign-in policies of an environment can be at most 1 MiB together. An unclaimed sandbox can have at most 25, of 64 KiB together. A policy beyond that answers `parameter_invalid` with `param` `config`.'
       tags: [management]
       x-ohauthcat-scope: policies:write
       x-since: '1.0'
@@ -8887,7 +8890,7 @@ paths:
     post:
       operationId: createCustomDomain
       summary: Add a custom domain (DNS records returned)
-      description: Email sender domains are bounded to 100 per environment. Portal hostnames (Pro plans and above), broker, SCIM and combined `broker_scim` hostnames (Business plans and above; a plan that does not allow the type answers `plan_limit_reached`) are registered with our edge network, Cloudflare; the response lists the CNAME to publish, our own ownership TXT record (`_ohauthcat-verify.<hostname>` with the value `ohauthcat-verify=<token>`, unique to this hostname) and the ownership and certificate TXT records Cloudflare returned. Hostnames are limited per project, all its environments together (none on Free, 5 on Pro, 25 on Business, 100 or the contract's number on Enterprise), plus the extra domains bought. Beyond that adding one answers `plan_limit_reached` with `param` `custom_domains`; existing hostnames keep working. Email sender domains don't count. The hostname stays `pending` until both the hostname and its certificate are active and our ownership TXT record matches; a missing or different record keeps it pending and it is checked again automatically, and serves traffic only for connections of its own environment. A hostname the provider refuses answers `parameter_invalid`; a hostname already registered answers `resource_already_exists`. A hostname that was verified and then deleted by another account less than 30 days ago answers `custom_hostname_recently_released` (409); the account that deleted it can add it again at any time. There is no platform-wide limit on `signin` hostnames. Once one is verified and made the environment's active sign-in host (`PUT /v1/environment/signin_host`), new end-user passkeys bind to it as their own WebAuthn relying party (`signin_hostname_limit_reached` is no longer returned).
+      description: Email sender domains are bounded to 100 per environment. A domain can be verified in one environment at a time, and one that is verified elsewhere answers `resource_already_exists`; registering it without verifying keeps nobody else from using it. Portal hostnames (Pro plans and above), broker, SCIM and combined `broker_scim` hostnames (Business plans and above; a plan that does not allow the type answers `plan_limit_reached`) are registered with our edge network, Cloudflare; the response lists the CNAME to publish, our own ownership TXT record (`_ohauthcat-verify.<hostname>` with the value `ohauthcat-verify=<token>`, unique to this hostname) and the ownership and certificate TXT records Cloudflare returned. Hostnames are limited per project, all its environments together (none on Free, 5 on Pro, 25 on Business, 100 or the contract's number on Enterprise), plus the extra domains bought. Beyond that adding one answers `plan_limit_reached` with `param` `custom_domains`; existing hostnames keep working. Email sender domains don't count. The hostname stays `pending` until both the hostname and its certificate are active and our ownership TXT record matches; a missing or different record keeps it pending and it is checked again automatically, and serves traffic only for connections of its own environment. A hostname the provider refuses answers `parameter_invalid`; a hostname already registered answers `resource_already_exists`. A hostname that was verified and then deleted by another account less than 30 days ago answers `custom_hostname_recently_released` (409); the account that deleted it can add it again at any time. There is no platform-wide limit on `signin` hostnames. Once one is verified and made the environment's active sign-in host (`PUT /v1/environment/signin_host`), new end-user passkeys bind to it as their own WebAuthn relying party (`signin_hostname_limit_reached` is no longer returned).
       tags:
       - management
       x-ohauthcat-scope: custom_domains:write
@@ -10370,7 +10373,7 @@ paths:
     post:
       operationId: runImport
       summary: Run an import
-      description: Queue the import for a lease-fenced worker and return immediately with state running. Poll the import to observe per-organization progress and completion. Running imports resume from persisted organization states; retrying this request does not run work in the API process.
+      description: Queue the import for a lease-fenced worker and return immediately with state running. Poll the import to observe per-organization progress and completion. Imports take turns, so a long one does not hold up the others. Running a failed import again sets its failed organizations back to pending. Running imports resume from persisted organization states; retrying this request does not run work in the API process.
       tags:
       - management
       x-ohauthcat-scope: imports:write
@@ -14900,7 +14903,7 @@ paths:
     post:
       operationId: resetEnvironment
       summary: Reset sandbox data
-      description: 'Deletes the sandbox''s organizations (with domains, IT contacts and portal links), connections, directories, profiles, sign-ins, events and webhook deliveries. API keys, redirect URIs, branding, custom domains, webhook endpoints and the audit log stay. Owners and admins with a recent second factor; production environments are refused (`environment_reset_not_allowed`). `confirm` must repeat the environment ID.'
+      description: 'Deletes the sandbox''s organizations (with domains, IT contacts and portal links), connections, directories, profiles, sign-ins, events and webhook deliveries. An organization''s own API keys, members, invitations, sign-in settings, token issuers and connection shares are deleted with it. The environment''s API keys and users, redirect URIs, branding, custom domains, webhook endpoints and the audit log stay. Owners and admins with a recent second factor; production environments are refused (`environment_reset_not_allowed`). `confirm` must repeat the environment ID.'
       tags:
       - dashboard
       x-ohauthcat-scope: dashboard:session
@@ -19557,7 +19560,7 @@ paths:
     post:
       operationId: createOrganizationApiKey
       summary: Create an organization-scoped secret key (shown once)
-      description: 'The new key is limited to this organization. Its scopes must be a subset of the calling key''s scopes (a key without `*` cannot grant `*`).'
+      description: 'The new key is limited to this organization. Its scopes must be a subset of the calling key''s scopes (a key without `*` cannot grant `*`). A dashboard session needs a recent second factor (`step_up_required`).'
       tags:
       - management
       x-ohauthcat-scope: api_keys:write
@@ -19957,6 +19960,7 @@ paths:
     post:
       operationId: createSsfStream
       summary: Create an SSF transmitter stream
+      description: 'An environment can have at most 100 streams; the next one answers `plan_limit_reached`. An unclaimed sandbox can have none.'
       tags:
       - management
       x-ohauthcat-scope: signals:write
@@ -25002,7 +25006,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Unavailable:
-      description: 'Code: service_unavailable. Retry-After is set; writes are paused.'
+      description: 'Code: service_unavailable. Retry-After is set. Writes are paused, or this many large imports and CSV files cannot be handled at once; try again then.'
       content:
         application/json:
           schema:
@@ -29916,7 +29920,7 @@ components:
         state: {type: string, enum: [pending, verified, record_missing]}
     IdpRadarAlertEventData:
       type: object
-      description: '`data` of `idp_radar.alert`, sent to environments that opted in to IdP Radar alerts: sign-ins through an IdP type in a region are failing well above their 7-day baseline across at least 50 organizations. It names no other customer.'
+      description: '`data` of `idp_radar.alert`, sent to environments that opted in to IdP Radar alerts: sign-ins through an IdP type in a region are failing well above their 7-day baseline across at least 50 organizations (at most 10 of one customer count). It names no other customer.'
       required: [idp, region, window_start, failure_rate, baseline_failure_rate]
       properties:
         idp:
@@ -32283,7 +32287,7 @@ components:
       properties:
         source:
           type: string
-          description: The source to read. `auth0` and `csv_saml` are read only by their adapter (Auth0 `credentials`, or a `csv_saml` `bundle_upload_id`); an inline `bundle` with either source is refused with `parameter_invalid`. One environment has at most one planned or running `auth0` or `csv_saml` import; another answers `import_state_conflict` (409) until it completes, fails or is canceled; `GET /v1/imports?state=planned` finds it, and a planned one is canceled automatically after 24 hours. Creating `auth0` and `csv_saml` imports is also limited to 20 per hour per environment (`rate_limited`, 429, with `Retry-After`). A `csv_saml` archive names at most 100 distinct metadata URLs, each fetched once, and its whole read is bounded to 50 seconds. An `auth0` read, Management API retries included, is bounded to 50 seconds too.
+          description: The source to read. `auth0` and `csv_saml` are read only by their adapter (Auth0 `credentials`, or a `csv_saml` `bundle_upload_id`); an inline `bundle` with either source is refused with `parameter_invalid`. One environment has at most one planned or running `auth0` or `csv_saml` import; another answers `import_state_conflict` (409) until it completes, fails or is canceled; `GET /v1/imports?state=planned` finds it, and a planned one is canceled automatically after 24 hours. One environment has at most 20 planned or running imports of all sources; creating another, or running a failed one again, answers `import_state_conflict` (409) until one completes, fails or is canceled. Creating `auth0` and `csv_saml` imports is also limited to 20 per hour per environment (`rate_limited`, 429, with `Retry-After`). A `csv_saml` archive names at most 100 distinct metadata URLs, each fetched once, and its whole read is bounded to 50 seconds. An `auth0` read, Management API retries included, is bounded to 50 seconds too.
           enum:
           - polis
           - workos
@@ -33015,7 +33019,7 @@ components:
           description: HTTP method returned by the object-store signer.
         upload_headers:
           type: object
-          description: Required signed request headers, preserving all values supplied by the object-store signer. No additional signed Content-Type guarantee is made.
+          description: Signed request headers to send with the upload, with every value. Host and Content-Length are signed too, but not listed, because an HTTP client sets them from the URL and the body. No additional signed Content-Type guarantee is made.
           additionalProperties:
             type: array
             items:
